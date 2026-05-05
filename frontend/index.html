@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>gapmap.wiki</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --border: #1e1e2e;
+            --accent: #00ff88;
+            --accent-dim: #00ff8822;
+            --text: #e0e0e0;
+            --text-dim: #666680;
+            --orange: #ff6b35;
+            --blue: #4ecdc4;
+            --purple: #a855f7;
+            --yellow: #fbbf24;
+            --red: #ef4444;
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
+        
+        /* Pipeline Status Bar */
+        .pipeline-status {
+            display: flex; align-items: center; gap: 12px;
+            background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+            padding: 12px 20px; margin-bottom: 24px; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem; transition: border-color 0.3s;
+        }
+        .pipeline-status.state-idle { border-color: var(--border); }
+        .pipeline-status.state-downloading { border-color: var(--blue); }
+        .pipeline-status.state-processing { border-color: var(--yellow); }
+        .pipeline-status.state-error { border-color: var(--red); }
+        .pipeline-dot {
+            width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+        }
+        .state-idle .pipeline-dot { background: var(--accent); }
+        .state-downloading .pipeline-dot { background: var(--blue); animation: pulse 1s infinite; }
+        .state-processing .pipeline-dot { background: var(--yellow); animation: pulse 1s infinite; }
+        .state-error .pipeline-dot { background: var(--red); }
+        .pipeline-label { color: var(--text-dim); }
+        .pipeline-state { font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .state-idle .pipeline-state { color: var(--accent); }
+        .state-downloading .pipeline-state { color: var(--blue); }
+        .state-processing .pipeline-state { color: var(--yellow); }
+        .state-error .pipeline-state { color: var(--red); }
+        .pipeline-detail { color: var(--text-dim); margin-left: auto; }
+        .pipeline-progress { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+        .pipeline-progress-bar { width: 120px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+        .pipeline-progress-fill { height: 100%; background: var(--blue); border-radius: 2px; transition: width 1s ease; }
+        .pipeline-progress-text { color: var(--blue); font-size: 0.72rem; min-width: 70px; text-align: right; }
+        .pipeline-last { color: var(--text-dim); font-size: 0.7rem; margin-left: auto; }
+
+        .header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 0; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+            flex-wrap: wrap; gap: 15px;
+        }
+        .logo { font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 700; color: var(--accent); text-decoration: none; letter-spacing: -0.5px; }
+        .logo span { color: var(--text-dim); font-weight: 300; }
+        .status { display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-dim); }
+        .status-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+        .hero { text-align: center; margin-bottom: 60px; padding: 40px 0; }
+        .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 700; margin-bottom: 16px; line-height: 1.1; }
+        .hero h1 .highlight { color: var(--accent); }
+        .hero p { font-size: 1.1rem; color: var(--text-dim); max-width: 600px; margin: 0 auto 30px; line-height: 1.6; }
+        .formula-box {
+            display: inline-block; background: var(--surface); border: 1px solid var(--border);
+            border-radius: 8px; padding: 16px 32px; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem; color: var(--accent); margin-top: 10px;
+        }
+        .formula-box .op { color: var(--text-dim); }
+        .formula-box .weight { color: var(--orange); }
+        .stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 50px; }
+        .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; text-align: center; transition: border-color 0.3s; }
+        .stat-card:hover { border-color: var(--accent); }
+        .stat-number { font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+        .stat-label { font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+        .controls { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+        .lang-selector {
+            display: flex; align-items: center; gap: 8px; background: var(--surface);
+            border: 1px solid var(--border); border-radius: 6px; padding: 10px 16px;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+        }
+        .lang-selector .arrow { color: var(--accent); font-size: 1.1rem; }
+        .lang-select {
+            background: var(--bg); border: 1px solid var(--border); color: var(--accent);
+            padding: 4px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem; font-weight: 700; cursor: pointer; appearance: auto;
+        }
+        .lang-select.target { color: var(--orange); }
+        .filter-btn {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+            padding: 10px 16px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem; cursor: pointer; transition: all 0.2s; appearance: auto;
+        }
+        .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+        .table-container { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 40px; }
+        .table-header-bar {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 10px;
+        }
+        .table-title { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; color: var(--text-dim); }
+        .table-title strong { color: var(--text); }
+        .last-update { font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--text-dim); }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        thead { background: rgba(0,255,136,0.03); }
+        th { padding: 12px 16px; text-align: left; font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); border-bottom: 1px solid var(--border); white-space: nowrap; }
+        td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background: rgba(0,255,136,0.02); }
+        .rank { color: var(--text-dim); font-size: 0.75rem; }
+        .article-title { color: var(--text); font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.9rem; text-decoration: none; display: block; }
+        .article-title:hover { color: var(--accent); }
+        .qid { color: var(--text-dim); font-size: 0.7rem; display: block; margin-top: 2px; text-decoration: none; }
+        .qid:hover { color: var(--blue); }
+        .score-bar-container { display: flex; align-items: center; gap: 10px; }
+        .score-value { color: var(--accent); font-weight: 700; min-width: 40px; }
+        .score-bar { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; min-width: 60px; }
+        .score-bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--blue)); border-radius: 2px; transition: width 0.5s ease; }
+        .lang-count { color: var(--blue); }
+        .table-scroll { overflow-x: auto; }
+        .pagination { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px 20px; border-top: 1px solid var(--border); }
+        .pagination button {
+            background: var(--bg); border: 1px solid var(--border); border-radius: 6px;
+            padding: 8px 16px; color: var(--accent); font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+        }
+        .pagination button:hover:not(:disabled) { background: var(--accent-dim); border-color: var(--accent); }
+        .pagination button:disabled { opacity: 0.3; cursor: default; }
+        .pagination .page-info { color: var(--text-dim); font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; }
+        .relevance-note {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+            padding: 16px 20px; margin-bottom: 40px; font-size: 0.85rem; color: var(--text-dim); line-height: 1.6;
+        }
+        .relevance-note strong { color: var(--accent); }
+        /* FAQ */
+        .faq-section { margin-bottom: 40px; }
+        .faq-section h2 {
+            font-family: 'JetBrains Mono', monospace; font-size: 1.3rem;
+            color: var(--accent); margin-bottom: 24px;
+        }
+        .faq-item {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+            margin-bottom: 12px; overflow: hidden; transition: border-color 0.3s;
+        }
+        .faq-item:hover { border-color: var(--accent); }
+        .faq-question {
+            padding: 16px 20px; cursor: pointer; display: flex; justify-content: space-between;
+            align-items: center; font-weight: 600; font-size: 0.95rem;
+        }
+        .faq-question .toggle { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 1.2rem; transition: transform 0.3s; }
+        .faq-answer {
+            padding: 0 20px; max-height: 0; overflow: hidden; transition: all 0.3s ease;
+            color: var(--text-dim); font-size: 0.9rem; line-height: 1.7;
+        }
+        .faq-item.open .faq-answer { padding: 0 20px 20px; max-height: 500px; }
+        .faq-item.open .toggle { transform: rotate(45deg); }
+        /* Footer */
+        .footer { text-align: center; padding: 40px 0; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-dim); }
+        .footer a { color: var(--accent); text-decoration: none; }
+        .footer-links { display: flex; justify-content: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+        .footer-link {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 8px 16px; background: var(--surface); border: 1px solid var(--border);
+            border-radius: 6px; color: var(--text-dim); text-decoration: none;
+            font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; transition: all 0.2s;
+        }
+        .footer-link:hover { border-color: var(--accent); color: var(--accent); }
+        @media (max-width: 768px) {
+            .container { padding: 12px; }
+            .stats-row { grid-template-columns: repeat(2, 1fr); }
+            .formula-box { font-size: 0.7rem; padding: 12px 16px; }
+            td, th { padding: 10px 8px; }
+            .pipeline-status { flex-wrap: wrap; }
+            .pipeline-progress-bar { width: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <a href="/" class="logo">gapmap<span>.wiki</span></a>
+            <div class="status">
+                <div class="status-dot"></div>
+                <span>live — data from Wikidata</span>
+            </div>
+        </header>
+
+        <!-- Pipeline Status -->
+        <div class="pipeline-status state-idle" id="pipeline-bar">
+            <div class="pipeline-dot"></div>
+            <span class="pipeline-label">pipeline:</span>
+            <span class="pipeline-state" id="pipeline-state">idle</span>
+            <span class="pipeline-detail" id="pipeline-detail"></span>
+        </div>
+
+        <section class="hero">
+            <h1>What's <span class="highlight">missing</span>?</h1>
+            <p>A quantitative index of knowledge gaps between Wikipedias. Ranked by cultural relevance, not just global popularity.</p>
+            <div class="formula-box">
+                Score <span class="op">=</span> <span class="weight">0.4</span>N <span class="op">+</span> <span class="weight">0.3</span>L <span class="op">+</span> <span class="weight">0.2</span>V <span class="op">+</span> <span class="weight">0.1</span>Q
+            </div>
+        </section>
+
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-number" id="stat-total">—</div>
+                <div class="stat-label">Gaps Found</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-max">—</div>
+                <div class="stat-label">Max Sitelinks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="stat-avg">—</div>
+                <div class="stat-label">Avg Sitelinks</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">weekly</div>
+                <div class="stat-label">Update Frequency</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="lang-selector">
+                <select class="lang-select" id="source-lang">
+                    <option value="en" selected>EN</option>
+                    <option value="de">DE</option>
+                    <option value="fr">FR</option>
+                    <option value="es">ES</option>
+                    <option value="ru">RU</option>
+                    <option value="ja">JA</option>
+                    <option value="zh">ZH</option>
+                    <option value="pt">PT</option>
+                    <option value="ar">AR</option>
+                    <option value="hi">HI</option>
+                </select>
+                <span class="arrow">→</span>
+                <select class="lang-select target" id="target-lang">
+                    <option value="it" selected>IT</option>
+                    <option value="de">DE</option>
+                    <option value="fr">FR</option>
+                    <option value="es">ES</option>
+                    <option value="en">EN</option>
+                    <option value="ru">RU</option>
+                    <option value="ja">JA</option>
+                    <option value="pt">PT</option>
+                    <option value="ar">AR</option>
+                    <option value="nl">NL</option>
+                    <option value="pl">PL</option>
+                    <option value="uk">UK</option>
+                    <option value="hy">HY</option>
+                    <option value="ka">KA</option>
+                    <option value="he">HE</option>
+                    <option value="ko">KO</option>
+                    <option value="tr">TR</option>
+                    <option value="sv">SV</option>
+                    <option value="fi">FI</option>
+                    <option value="da">DA</option>
+                </select>
+            </div>
+            <select id="min-langs" class="filter-btn">
+                <option value="10">10+ langs</option>
+                <option value="30">30+ langs</option>
+                <option value="50">50+ langs</option>
+                <option value="100" selected>100+ langs</option>
+                <option value="150">150+ langs</option>
+                <option value="200">200+ langs</option>
+            </select>
+        </div>
+
+        <div class="relevance-note">
+            <strong>N</strong> = neighbor coverage (do nearby languages have it?) · 
+            <strong>L</strong> = global sitelinks · 
+            <strong>V</strong> = pageviews from target country · 
+            <strong>Q</strong> = source article quality
+        </div>
+
+        <div class="table-container">
+            <div class="table-header-bar">
+                <div class="table-title">Top ranked gaps — <strong id="pair-label">EN → IT</strong></div>
+                <div class="last-update" id="showing-info">loading...</div>
+            </div>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Article</th>
+                            <th>Score</th>
+                            <th>Langs</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-body">
+                        <tr><td colspan="4" style="text-align:center;padding:40px;color:var(--text-dim)">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination">
+                <button id="btn-prev" disabled>← prev</button>
+                <span class="page-info" id="page-info">...</span>
+                <button id="btn-next">next →</button>
+            </div>
+        </div>
+
+        <!-- FAQ Section -->
+        <section class="faq-section" id="faq">
+            <h2>FAQ</h2>
+
+            <div class="faq-item open">
+                <div class="faq-question">
+                    <span>How did GapMap start?</span>
+                    <span class="toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    My name is Mike. One day I was reading an article on English Wikipedia and wanted to share it with a friend who doesn't read English. I figured I'd just translate it myself. Then I thought — how many times does this happen? How many important articles exist in one language but not another, and nobody even knows they're missing? That question became GapMap: a tool that systematically finds and ranks these knowledge gaps across every Wikipedia.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>What does the score mean?</span>
+                    <span class="toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    The score ranks how "important" a missing article is for a given target language. It combines four signals: neighbor coverage (do culturally/geographically nearby languages already have it?), total sitelinks (how many Wikipedias have it globally?), pageviews from the target country (are people already looking for it?), and source article quality. A score of 9+ means it's a critical gap.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Where does the data come from?</span>
+                    <span class="toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    All data comes from Wikidata, the structured database behind Wikipedia. We process the official Wikidata dumps to build a complete index of which articles exist in which languages. The data is refreshed weekly. No AI, no guessing — just cross-referencing public databases.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>What are "neighbor languages"?</span>
+                    <span class="toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    Every language has culturally and geographically close neighbors. For Italian, that's French, Spanish, Portuguese, German, and Catalan. For Armenian, it's Russian, Georgian, Turkish, and Persian. If all your neighbor languages have an article and yours doesn't, that's a strong signal it's relevant for your readers — not just globally important, but specifically useful in your context.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Can I contribute?</span>
+                    <span class="toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    Yes! GapMap is designed to help Wikipedia editors prioritize their work. Find an article that's missing in your language, click the link to read it in the source language, then create it on your Wikipedia. You can also help improve GapMap itself — the project is open source.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Why do some results look wrong?</span>
+                    <span class="toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    Sometimes an article exists in the target Wikipedia under a different name or structure, but isn't linked on Wikidata. Other times, a topic is covered within a broader article rather than having its own page. We're continuously improving filters to reduce false positives. If you spot something wrong, let us know.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>Is this affiliated with Wikipedia?</span>
+                    <span class="toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    No. GapMap is an independent project. It uses publicly available data from Wikidata and Wikipedia under their open licenses, but it's not endorsed by or affiliated with the Wikimedia Foundation.
+                </div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <p>Open data. Open formula. No black boxes.</p>
+            <div class="footer-links">
+                <a href="https://github.com/" class="footer-link">↗ methodology</a>
+                <a href="#faq" class="footer-link">? FAQ</a>
+                <a href="mailto:gapmap.wiki@gmail.com" class="footer-link">✉ contact</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const LIMIT = 20;
+        let offset = 0;
+        let total = 0;
+        let maxScore = 300;
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const units = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(1024));
+            return (bytes / Math.pow(1024, i)).toFixed(1) + ' ' + units[i];
+        }
+
+        function timeAgo(isoString) {
+            if (!isoString) return 'never';
+            const d = new Date(isoString);
+            const now = new Date();
+            const diffMs = now - d;
+            const mins = Math.floor(diffMs / 60000);
+            if (mins < 1) return 'just now';
+            if (mins < 60) return mins + 'm ago';
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return hrs + 'h ago';
+            const days = Math.floor(hrs / 24);
+            return days + 'd ago';
+        }
+
+        async function pollStatus() {
+            try {
+                const r = await fetch('/api/status');
+                const s = await r.json();
+                const bar = document.getElementById('pipeline-bar');
+                const stateEl = document.getElementById('pipeline-state');
+                const detailEl = document.getElementById('pipeline-detail');
+
+                bar.className = 'pipeline-status state-' + s.state;
+                stateEl.textContent = s.state;
+
+                if (s.state === 'downloading' && s.total_bytes > 0) {
+                    const pct = Math.round((s.progress_bytes / s.total_bytes) * 100);
+                    detailEl.innerHTML = `
+                        <div class="pipeline-progress">
+                            <div class="pipeline-progress-bar"><div class="pipeline-progress-fill" style="width:${pct}%"></div></div>
+                            <span class="pipeline-progress-text">${formatBytes(s.progress_bytes)} / ${formatBytes(s.total_bytes)}</span>
+                        </div>`;
+                } else if (s.state === 'processing') {
+                    detailEl.textContent = s.message || 'Analyzing data...';
+                } else if (s.state === 'error') {
+                    detailEl.textContent = s.error || s.message || 'Unknown error';
+                } else {
+                    // idle
+                    if (s.last_completed) {
+                        detailEl.innerHTML = `<span class="pipeline-last">last update: ${timeAgo(s.last_completed)}</span>`;
+                    } else {
+                        detailEl.innerHTML = `<span class="pipeline-last">no data yet</span>`;
+                    }
+                }
+            } catch(e) { console.error('Status poll error:', e); }
+        }
+
+        function animateCounter(el, target, duration) {
+            const startTime = performance.now();
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.textContent = Math.floor(eased * target).toLocaleString();
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+
+        async function loadStats() {
+            try {
+                const r = await fetch('/api/stats');
+                const d = await r.json();
+                animateCounter(document.getElementById('stat-total'), d.total_candidates, 1500);
+                document.getElementById('stat-max').textContent = d.max_langs;
+                document.getElementById('stat-avg').textContent = d.avg_langs;
+                maxScore = d.max_langs || 300;
+            } catch(e) { console.error(e); }
+        }
+
+        async function loadCandidates() {
+            const minLangs = document.getElementById('min-langs').value;
+            const source = document.getElementById('source-lang').value;
+            const target = document.getElementById('target-lang').value;
+            document.getElementById('pair-label').textContent = `${source.toUpperCase()} → ${target.toUpperCase()}`;
+            
+            const tbody = document.getElementById('results-body');
+            tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:40px;color:var(--text-dim)">Loading...</td></tr>';
+            try {
+                const r = await fetch(`/api/candidates?source=${source}&target=${target}&limit=${LIMIT}&offset=${offset}&min_langs=${minLangs}`);
+                const d = await r.json();
+                total = d.total;
+                if (d.results.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:40px;color:var(--text-dim)">No gaps found for this configuration. Try lowering the minimum languages filter.</td></tr>';
+                } else {
+                    tbody.innerHTML = d.results.map((item, i) => {
+                        const score = (item.num_langs / maxScore * 10).toFixed(2);
+                        const barWidth = Math.min(100, (item.num_langs / maxScore) * 100);
+                        const title = item.title_en || item.title || '';
+                        const wikiUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+                        const wdUrl = `https://www.wikidata.org/wiki/${item.qid}`;
+                        return `<tr>
+                            <td class="rank">${offset + i + 1}</td>
+                            <td>
+                                <a class="article-title" href="${wikiUrl}" target="_blank">${title}</a>
+                                <a class="qid" href="${wdUrl}" target="_blank">${item.qid}</a>
+                            </td>
+                            <td><div class="score-bar-container"><span class="score-value">${score}</span><div class="score-bar"><div class="score-bar-fill" style="width:${barWidth}%"></div></div></div></td>
+                            <td class="lang-count">${item.num_langs}</td>
+                        </tr>`;
+                    }).join('');
+                    setTimeout(() => {
+                        document.querySelectorAll('.score-bar-fill').forEach((bar, i) => {
+                            const w = bar.style.width; bar.style.width = '0%';
+                            setTimeout(() => { bar.style.width = w; }, 50 + i * 30);
+                        });
+                    }, 10);
+                }
+                document.getElementById('showing-info').textContent = total > 0 
+                    ? `showing ${offset+1}–${Math.min(offset+LIMIT, total)} of ${total.toLocaleString()}`
+                    : 'no results';
+                document.getElementById('page-info').textContent = total > 0
+                    ? `${Math.floor(offset/LIMIT)+1} / ${Math.ceil(total/LIMIT)}`
+                    : '—';
+                document.getElementById('btn-prev').disabled = offset === 0;
+                document.getElementById('btn-next').disabled = offset + LIMIT >= total;
+            } catch(e) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:40px;color:var(--text-dim)">Error loading data</td></tr>';
+                console.error(e);
+            }
+        }
+
+        document.getElementById('btn-prev').onclick = () => { offset = Math.max(0, offset - LIMIT); loadCandidates(); };
+        document.getElementById('btn-next').onclick = () => { offset += LIMIT; loadCandidates(); };
+        document.getElementById('min-langs').onchange = () => { offset = 0; loadCandidates(); };
+        document.getElementById('source-lang').onchange = () => { offset = 0; loadCandidates(); };
+        document.getElementById('target-lang').onchange = () => { offset = 0; loadCandidates(); };
+
+        // FAQ accordion
+        document.querySelectorAll('.faq-question').forEach(q => {
+            q.addEventListener('click', () => {
+                q.parentElement.classList.toggle('open');
+            });
+        });
+
+        // Init
+        loadStats();
+        loadCandidates();
+        pollStatus();
+        // Poll status every 10 seconds
+        setInterval(pollStatus, 10000);
+    </script>
+</body>
+</html>

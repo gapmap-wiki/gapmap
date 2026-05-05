@@ -1,0 +1,23 @@
+# Data files
+backend/data/*.db
+backend/data/*.sql.gz
+backend/data/*.json
+backend/data/.last_dump_modified
+
+# Python
+__pycache__/
+*.pyc
+venv/
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
+backend/data/wget-log
+*.txt
