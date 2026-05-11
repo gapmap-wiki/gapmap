@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='40' fill='none' stroke='%232563eb' stroke-width='12' stroke-dasharray='220 31' stroke-linecap='round'/%3E%3C/svg%3E">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>gapmap.wiki</title>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -20,6 +21,7 @@
             --purple: #a855f7;
             --yellow: #fbbf24;
             --red: #ef4444;
+            --grid-color: rgba(0,255,136,0.03);
         }
         body {
             background: var(--bg);
@@ -33,8 +35,8 @@
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
             background-image: 
-                linear-gradient(rgba(0,255,136,0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0,255,136,0.03) 1px, transparent 1px);
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
             background-size: 50px 50px;
             pointer-events: none;
             z-index: 0;
@@ -79,9 +81,88 @@
         }
         .logo { font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 700; color: var(--accent); text-decoration: none; letter-spacing: -0.5px; }
         .logo span { color: var(--text-dim); font-weight: 300; }
+        .header-right { display: flex; align-items: center; gap: 16px; }
         .status { display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--text-dim); }
         .status-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+        /* Reading Settings Button */
+        .settings-btn {
+            display: flex; align-items: center; gap: 6px;
+            background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+            padding: 8px 14px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem; cursor: pointer; transition: all 0.2s;
+        }
+        .settings-btn:hover { border-color: var(--accent); color: var(--accent); }
+        .settings-btn svg { width: 14px; height: 14px; }
+
+        /* Settings Panel */
+        .settings-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 1000; backdrop-filter: blur(4px);
+        }
+        .settings-overlay.open { display: flex; align-items: center; justify-content: center; }
+        .settings-panel {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+            padding: 28px; width: 90%; max-width: 480px; max-height: 85vh; overflow-y: auto;
+            position: relative;
+        }
+        .settings-panel h2 {
+            font-family: 'JetBrains Mono', monospace; font-size: 1.1rem;
+            color: var(--accent); margin-bottom: 8px;
+        }
+        .settings-panel p {
+            font-size: 0.85rem; color: var(--text-dim); margin-bottom: 20px; line-height: 1.5;
+        }
+        .settings-close {
+            position: absolute; top: 16px; right: 16px; background: none; border: none;
+            color: var(--text-dim); font-size: 1.5rem; cursor: pointer; line-height: 1;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .settings-close:hover { color: var(--text); }
+        .theme-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 12px; margin-bottom: 20px;
+        }
+        .theme-card {
+            border: 2px solid var(--border); border-radius: 8px; padding: 12px;
+            cursor: pointer; transition: all 0.2s; text-align: center;
+        }
+        .theme-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+        .theme-card.active { border-color: var(--accent); box-shadow: 0 0 12px var(--accent-dim); }
+        .theme-preview {
+            width: 100%; height: 40px; border-radius: 4px; margin-bottom: 8px;
+            display: flex; overflow: hidden;
+        }
+        .theme-preview div { flex: 1; }
+        .theme-card .theme-name {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+            color: var(--text); font-weight: 500;
+        }
+
+        /* Custom color pickers */
+        .custom-section { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 8px; }
+        .custom-section h3 {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+            color: var(--text); margin-bottom: 12px;
+        }
+        .color-row {
+            display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
+        }
+        .color-row label {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+            color: var(--text-dim); min-width: 80px;
+        }
+        .color-row input[type="color"] {
+            width: 32px; height: 28px; border: 1px solid var(--border); border-radius: 4px;
+            background: var(--bg); cursor: pointer; padding: 2px;
+        }
+        .color-row .color-hex {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+            color: var(--text-dim); background: var(--bg); border: 1px solid var(--border);
+            border-radius: 4px; padding: 4px 8px; width: 80px;
+        }
+
         .hero { text-align: center; margin-bottom: 60px; padding: 40px 0; }
         .hero h1 { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 700; margin-bottom: 16px; line-height: 1.1; }
         .hero h1 .highlight { color: var(--accent); }
@@ -98,6 +179,16 @@
         .stat-card:hover { border-color: var(--accent); }
         .stat-number { font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
         .stat-label { font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+        
+        /* How to use box */
+        .how-to-use {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+            padding: 16px 20px; margin-bottom: 16px; font-size: 0.88rem; color: var(--text-dim); line-height: 1.7;
+        }
+        .how-to-use strong { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+        .how-to-use .step { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+        .how-to-use .step-num { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.8rem; flex-shrink: 0; }
+
         .controls { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
         .lang-selector {
             display: flex; align-items: center; gap: 8px; background: var(--surface);
@@ -176,8 +267,20 @@
             padding: 0 20px; max-height: 0; overflow: hidden; transition: all 0.3s ease;
             color: var(--text-dim); font-size: 0.9rem; line-height: 1.7;
         }
-        .faq-item.open .faq-answer { padding: 0 20px 20px; max-height: 500px; }
+        .faq-item.open .faq-answer { padding: 0 20px 20px; max-height: 2000px; }
         .faq-item.open .toggle { transform: rotate(45deg); }
+        .faq-answer p { margin-bottom: 10px; }
+        .faq-answer pre {
+            font-size: 11px; padding: 12px; background: rgba(255,255,255,0.05);
+            border-radius: 4px; overflow-x: auto; margin: 8px 0;
+        }
+        .faq-answer code {
+            background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 3px;
+        }
+        .faq-answer .formula-block {
+            display: block; text-align: center; font-family: 'JetBrains Mono', monospace;
+            padding: 8px; margin: 8px 0; background: rgba(255,255,255,0.03); border-radius: 4px;
+        }
         /* Footer */
         .footer { text-align: center; padding: 40px 0; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-dim); }
         .footer a { color: var(--accent); text-decoration: none; }
@@ -196,6 +299,7 @@
             td, th { padding: 10px 8px; }
             .pipeline-status { flex-wrap: wrap; }
             .pipeline-progress-bar { width: 80px; }
+            .theme-grid { grid-template-columns: repeat(2, 1fr); }
         }
     </style>
 </head>
@@ -203,11 +307,57 @@
     <div class="container">
         <header class="header">
             <a href="/" class="logo">gapmap<span>.wiki</span></a>
-            <div class="status">
-                <div class="status-dot"></div>
-                <span>live — data from Wikidata</span>
+            <div class="header-right">
+                <button class="settings-btn" id="open-settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                    reading settings
+                </button>
+                <div class="status">
+                    <div class="status-dot"></div>
+                    <span>live — data from Wikidata</span>
+                </div>
             </div>
         </header>
+
+        <!-- Settings Overlay -->
+        <div class="settings-overlay" id="settings-overlay">
+            <div class="settings-panel">
+                <button class="settings-close" id="close-settings">&times;</button>
+                <h2>⚙ Reading Settings</h2>
+                <p>Choose a color scheme that works best for you. Changes apply instantly to your session.</p>
+                
+                <div class="theme-grid" id="theme-grid">
+                    <!-- Themes will be injected by JS -->
+                </div>
+
+                <div class="custom-section">
+                    <h3>Custom colors</h3>
+                    <div class="color-row">
+                        <label>Background</label>
+                        <input type="color" id="custom-bg" value="#0a0a0f">
+                        <input type="text" class="color-hex" id="custom-bg-hex" value="#0a0a0f">
+                    </div>
+                    <div class="color-row">
+                        <label>Surface</label>
+                        <input type="color" id="custom-surface" value="#12121a">
+                        <input type="text" class="color-hex" id="custom-surface-hex" value="#12121a">
+                    </div>
+                    <div class="color-row">
+                        <label>Accent</label>
+                        <input type="color" id="custom-accent" value="#00ff88">
+                        <input type="text" class="color-hex" id="custom-accent-hex" value="#00ff88">
+                    </div>
+                    <div class="color-row">
+                        <label>Text</label>
+                        <input type="color" id="custom-text" value="#e0e0e0">
+                        <input type="text" class="color-hex" id="custom-text-hex" value="#e0e0e0">
+                    </div>
+                </div>
+            </div>
+        </div>
 
         <!-- Pipeline Status -->
         <div class="pipeline-status state-idle" id="pipeline-bar">
@@ -239,8 +389,28 @@
                 <div class="stat-label">Avg Sitelinks</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number">weekly</div>
+                <div class="stat-number">3d</div>
                 <div class="stat-label">Update Frequency</div>
+            </div>
+        </div>
+
+        <!-- How to use explanation -->
+        <div class="how-to-use">
+            <div class="step">
+                <span class="step-num">1.</span>
+                <span>Pick a <strong>source</strong> language (articles exist here) and a <strong>target</strong> language (articles are missing here).</span>
+            </div>
+            <div class="step">
+                <span class="step-num">2.</span>
+                <span>Set the <strong>minimum languages</strong> filter — this shows only articles that already exist in at least that many Wikipedias. Higher = more notable gaps.</span>
+            </div>
+            <div class="step">
+                <span class="step-num">3.</span>
+                <span>Browse the results. Click any title to read the source article. The <strong>Langs</strong> column shows how many Wikipedias already have it — if 50 languages have it and yours doesn't, that's a big gap.</span>
+            </div>
+            <div class="step">
+                <span class="step-num">4.</span>
+                <span>Be <strong>Patient</strong>, if results are not immediately available, they will be loaded in a few seconds.</span>
             </div>
         </div>
 
@@ -283,12 +453,12 @@
                 </select>
             </div>
             <select id="min-langs" class="filter-btn">
+                <option value="5">5+ langs</option>
                 <option value="10">10+ langs</option>
-                <option value="30">30+ langs</option>
+                <option value="20">20+ langs</option>
+                <option value="30" selected>30+ langs</option>
+                <option value="40">40+ langs</option>
                 <option value="50">50+ langs</option>
-                <option value="100" selected>100+ langs</option>
-                <option value="150">150+ langs</option>
-                <option value="200">200+ langs</option>
             </select>
         </div>
 
@@ -336,7 +506,47 @@
                     <span class="toggle">+</span>
                 </div>
                 <div class="faq-answer">
-                    My name is Mike. One day I was reading an article on English Wikipedia and wanted to share it with a friend who doesn't read English. I figured I'd just translate it myself. Then I thought — how many times does this happen? How many important articles exist in one language but not another, and nobody even knows they're missing? That question became GapMap: a tool that systematically finds and ranks these knowledge gaps across every Wikipedia.
+                    My name is Mike. One day I was reading an article on English Wikipedia and wanted to share it with a friend who doesn't read English. I figured I'd just translate it myself. Then I thought...how many times does this happen? How many important articles exist in one language but not another, and nobody even knows they're missing? That question became GapMap: a tool that systematically finds and ranks these knowledge gaps across every Wikipedia.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span>How does it work?</span>
+                    <span class="toggle">+</span>
+                </div>
+                <div class="faq-answer">
+                    <p><strong style="color: #60a5fa;">Simple version</strong></p>
+                    <p>
+                        Every few days we download the full list of every Wikipedia article in every language from Wikidata. For each article, we count how many languages have it. If an article exists in 50 languages but not in yours, it's probably important and missing. You pick a source language (e.g. English) and a target (e.g. Italian), and we show you what's missing, ranked by how many other Wikipedias already have it. The higher the number, the bigger the gap.
+                    </p>
+                    <p style="margin-top: 16px;"><strong style="color: #60a5fa;">Technical version</strong></p>
+                    <p>
+                        The system ingests Wikidata's <code>wb_items_per_site.sql.gz</code> dump, which maps each item Q<sub>id</sub> to its sitelinks across all wikis. Updated every ~3 days.
+                    </p>
+                    <p>
+                        For each item <em>i</em>, we define its coverage set:
+                        <span class="formula-block">C(i) = { w ∈ W : sitelink(i, w) ≠ ∅ }</span>
+                        where W = the 56 monitored Wikipedias. |C(i)| is our proxy for universal notability.
+                    </p>
+                    <p>
+                        Given source wiki <em>s</em> and target wiki <em>t</em>, the gap set is:
+                        <span class="formula-block">G(s,t) = { i : s ∈ C(i) ∧ t ∉ C(i) }</span>
+                        Ranking is by |C(i)| descending with configurable threshold τ ∈ [1, max(|C|)].
+                    </p>
+                    <p>The executed query:</p>
+<pre>SELECT i.qid, i.num_sitelinks, s.title
+FROM items i
+JOIN sitelinks s ON i.qid = s.qid AND s.wiki = :source
+WHERE i.num_sitelinks >= :τ
+AND NOT EXISTS (
+    SELECT 1 FROM sitelinks s2
+    WHERE s2.qid = i.qid AND s2.wiki = :target
+)
+ORDER BY i.num_sitelinks DESC</pre>
+                    <p>
+                        With B-tree indexes on <code>(qid, wiki)</code>, the NOT EXISTS subquery is O(log n) per item, making the full query O(k · log n) where k = |G(s,t)| with |C(i)| ≥ τ. On ~60M sitelinks and ~23M items, typical response time is &lt;2s for τ ≥ 30.
+                    </p>
                 </div>
             </div>
 
@@ -356,7 +566,7 @@
                     <span class="toggle">+</span>
                 </div>
                 <div class="faq-answer">
-                    All data comes from Wikidata, the structured database behind Wikipedia. We process the official Wikidata dumps to build a complete index of which articles exist in which languages. The data is refreshed weekly. No AI, no guessing — just cross-referencing public databases.
+                    All data comes from Wikidata, the structured database behind Wikipedia. We process the official Wikidata dumps to build a complete index of which articles exist in which languages. The data is refreshed every 3 days. No AI, no guessing — just cross-referencing public databases.
                 </div>
             </div>
 
@@ -366,7 +576,7 @@
                     <span class="toggle">+</span>
                 </div>
                 <div class="faq-answer">
-                    Every language has culturally and geographically close neighbors. For Italian, that's French, Spanish, Portuguese, German, and Catalan. For Armenian, it's Russian, Georgian, Turkish, and Persian. If all your neighbor languages have an article and yours doesn't, that's a strong signal it's relevant for your readers — not just globally important, but specifically useful in your context.
+                    Every language has culturally and geographically close neighbors. For Italian, that's French, Spanish, Portuguese, German, and Catalan. For Armenian, it's Russian, Georgian, Turkish, and Persian. If all your neighbor languages have an article and yours doesn't, that's a strong signal it's relevant for your readers, not just globally important, but specifically useful in your context.
                 </div>
             </div>
 
@@ -404,18 +614,155 @@
         <footer class="footer">
             <p>Open data. Open formula. No black boxes.</p>
             <div class="footer-links">
-                <a href="https://github.com/" class="footer-link">↗ methodology</a>
-                <a href="#faq" class="footer-link">? FAQ</a>
+                <a href="https://github.com/gapmap-wiki/gapmap" class="footer-link">↗ methodology</a>
                 <a href="mailto:gapmap.wiki@gmail.com" class="footer-link">✉ contact</a>
             </div>
         </footer>
     </div>
 
     <script>
+        // ===== THEME SYSTEM =====
+        const themes = [
+            {
+                id: 'default', name: 'Hacker',
+                colors: { bg: '#0a0a0f', surface: '#12121a', border: '#1e1e2e', accent: '#00ff88', 'accent-dim': '#00ff8822', text: '#e0e0e0', 'text-dim': '#666680', orange: '#ff6b35', blue: '#4ecdc4', yellow: '#fbbf24', red: '#ef4444', 'grid-color': 'rgba(0,255,136,0.03)' }
+            },
+            {
+                id: 'light', name: 'Light',
+                colors: { bg: '#f8f9fa', surface: '#ffffff', border: '#e2e8f0', accent: '#2563eb', 'accent-dim': '#2563eb22', text: '#1a202c', 'text-dim': '#64748b', orange: '#ea580c', blue: '#0891b2', yellow: '#d97706', red: '#dc2626', 'grid-color': 'rgba(37,99,235,0.04)' }
+            },
+            {
+                id: 'nord', name: 'Nord',
+                colors: { bg: '#2e3440', surface: '#3b4252', border: '#434c5e', accent: '#88c0d0', 'accent-dim': '#88c0d022', text: '#eceff4', 'text-dim': '#7b88a1', orange: '#d08770', blue: '#81a1c1', yellow: '#ebcb8b', red: '#bf616a', 'grid-color': 'rgba(136,192,208,0.04)' }
+            },
+            {
+                id: 'solarized', name: 'Solarized',
+                colors: { bg: '#002b36', surface: '#073642', border: '#094959', accent: '#2aa198', 'accent-dim': '#2aa19822', text: '#839496', 'text-dim': '#586e75', orange: '#cb4b16', blue: '#268bd2', yellow: '#b58900', red: '#dc322f', 'grid-color': 'rgba(42,161,152,0.04)' }
+            },
+            {
+                id: 'monokai', name: 'Monokai',
+                colors: { bg: '#272822', surface: '#1e1f1c', border: '#3e3d32', accent: '#a6e22e', 'accent-dim': '#a6e22e22', text: '#f8f8f2', 'text-dim': '#75715e', orange: '#fd971f', blue: '#66d9ef', yellow: '#e6db74', red: '#f92672', 'grid-color': 'rgba(166,226,46,0.04)' }
+            },
+            {
+                id: 'dracula', name: 'Dracula',
+                colors: { bg: '#282a36', surface: '#21222c', border: '#44475a', accent: '#50fa7b', 'accent-dim': '#50fa7b22', text: '#f8f8f2', 'text-dim': '#6272a4', orange: '#ffb86c', blue: '#8be9fd', yellow: '#f1fa8c', red: '#ff5555', 'grid-color': 'rgba(80,250,123,0.04)' }
+            },
+            {
+                id: 'highcontrast', name: 'High Contrast',
+                colors: { bg: '#000000', surface: '#0a0a0a', border: '#333333', accent: '#ffffff', 'accent-dim': '#ffffff22', text: '#ffffff', 'text-dim': '#aaaaaa', orange: '#ff8800', blue: '#00ccff', yellow: '#ffff00', red: '#ff0000', 'grid-color': 'rgba(255,255,255,0.05)' }
+            },
+            {
+                id: 'sepia', name: 'Sepia',
+                colors: { bg: '#f4ecd8', surface: '#fdf6e3', border: '#d6ceb5', accent: '#6b4c2a', 'accent-dim': '#6b4c2a22', text: '#3b2f1e', 'text-dim': '#8b7355', orange: '#c25e1a', blue: '#2e6b8a', yellow: '#a67c00', red: '#a03030', 'grid-color': 'rgba(107,76,42,0.04)' }
+            },
+            {
+                id: 'ocean', name: 'Ocean',
+                colors: { bg: '#0b1929', surface: '#0d2137', border: '#163354', accent: '#4fc3f7', 'accent-dim': '#4fc3f722', text: '#e0f0ff', 'text-dim': '#5a8aab', orange: '#ff8a65', blue: '#29b6f6', yellow: '#ffd54f', red: '#ef5350', 'grid-color': 'rgba(79,195,247,0.04)' }
+            },
+            {
+                id: 'rose', name: 'Rosé',
+                colors: { bg: '#1a1118', surface: '#231620', border: '#3d2233', accent: '#f472b6', 'accent-dim': '#f472b622', text: '#fce7f3', 'text-dim': '#9b5a7a', orange: '#fb923c', blue: '#a78bfa', yellow: '#fbbf24', red: '#f43f5e', 'grid-color': 'rgba(244,114,182,0.04)' }
+            }
+        ];
+
+        let activeTheme = 'default';
+
+        function applyTheme(themeId) {
+            const theme = themes.find(t => t.id === themeId);
+            if (!theme) return;
+            const root = document.documentElement;
+            Object.entries(theme.colors).forEach(([key, value]) => {
+                root.style.setProperty('--' + key, value);
+            });
+            activeTheme = themeId;
+            // Update active state in UI
+            document.querySelectorAll('.theme-card').forEach(card => {
+                card.classList.toggle('active', card.dataset.theme === themeId);
+            });
+            // Update custom color inputs
+            document.getElementById('custom-bg').value = theme.colors.bg;
+            document.getElementById('custom-bg-hex').value = theme.colors.bg;
+            document.getElementById('custom-surface').value = theme.colors.surface;
+            document.getElementById('custom-surface-hex').value = theme.colors.surface;
+            document.getElementById('custom-accent').value = theme.colors.accent;
+            document.getElementById('custom-accent-hex').value = theme.colors.accent;
+            document.getElementById('custom-text').value = theme.colors.text;
+            document.getElementById('custom-text-hex').value = theme.colors.text;
+        }
+
+        function renderThemeGrid() {
+            const grid = document.getElementById('theme-grid');
+            grid.innerHTML = themes.map(t => `
+                <div class="theme-card ${t.id === activeTheme ? 'active' : ''}" data-theme="${t.id}">
+                    <div class="theme-preview">
+                        <div style="background:${t.colors.bg}"></div>
+                        <div style="background:${t.colors.surface}"></div>
+                        <div style="background:${t.colors.accent}"></div>
+                        <div style="background:${t.colors.text}"></div>
+                    </div>
+                    <div class="theme-name">${t.name}</div>
+                </div>
+            `).join('');
+            grid.querySelectorAll('.theme-card').forEach(card => {
+                card.addEventListener('click', () => applyTheme(card.dataset.theme));
+            });
+        }
+
+        // Custom color handlers
+        function setupCustomColors() {
+            const pairs = [
+                { picker: 'custom-bg', hex: 'custom-bg-hex', prop: '--bg' },
+                { picker: 'custom-surface', hex: 'custom-surface-hex', prop: '--surface' },
+                { picker: 'custom-accent', hex: 'custom-accent-hex', prop: '--accent' },
+                { picker: 'custom-text', hex: 'custom-text-hex', prop: '--text' }
+            ];
+            pairs.forEach(({ picker, hex, prop }) => {
+                const pickerEl = document.getElementById(picker);
+                const hexEl = document.getElementById(hex);
+                pickerEl.addEventListener('input', (e) => {
+                    document.documentElement.style.setProperty(prop, e.target.value);
+                    hexEl.value = e.target.value;
+                    if (prop === '--accent') {
+                        document.documentElement.style.setProperty('--accent-dim', e.target.value + '22');
+                        document.documentElement.style.setProperty('--grid-color', e.target.value + '0a');
+                    }
+                    // Deselect preset themes
+                    document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+                });
+                hexEl.addEventListener('change', (e) => {
+                    const val = e.target.value.startsWith('#') ? e.target.value : '#' + e.target.value;
+                    document.documentElement.style.setProperty(prop, val);
+                    pickerEl.value = val;
+                    if (prop === '--accent') {
+                        document.documentElement.style.setProperty('--accent-dim', val + '22');
+                        document.documentElement.style.setProperty('--grid-color', val + '0a');
+                    }
+                    document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
+                });
+            });
+        }
+
+        // Settings panel open/close
+        document.getElementById('open-settings').addEventListener('click', () => {
+            document.getElementById('settings-overlay').classList.add('open');
+        });
+        document.getElementById('close-settings').addEventListener('click', () => {
+            document.getElementById('settings-overlay').classList.remove('open');
+        });
+        document.getElementById('settings-overlay').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) {
+                e.currentTarget.classList.remove('open');
+            }
+        });
+
+        renderThemeGrid();
+        setupCustomColors();
+
+        // ===== MAIN APP =====
         const LIMIT = 20;
         let offset = 0;
         let total = 0;
-        let maxScore = 300;
+        let maxScore = 56;
 
         function formatBytes(bytes) {
             if (bytes === 0) return '0 B';
@@ -461,7 +808,6 @@
                 } else if (s.state === 'error') {
                     detailEl.textContent = s.error || s.message || 'Unknown error';
                 } else {
-                    // idle
                     if (s.last_completed) {
                         detailEl.innerHTML = `<span class="pipeline-last">last update: ${timeAgo(s.last_completed)}</span>`;
                     } else {
@@ -490,7 +836,7 @@
                 animateCounter(document.getElementById('stat-total'), d.total_candidates, 1500);
                 document.getElementById('stat-max').textContent = d.max_langs;
                 document.getElementById('stat-avg').textContent = d.avg_langs;
-                maxScore = d.max_langs || 300;
+                maxScore = d.max_langs || 56;
             } catch(e) { console.error(e); }
         }
 
@@ -541,7 +887,7 @@
                 document.getElementById('btn-prev').disabled = offset === 0;
                 document.getElementById('btn-next').disabled = offset + LIMIT >= total;
             } catch(e) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:40px;color:var(--text-dim)">Error loading data</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:40px;color:var(--text-dim)">Error loading data. Please try again.</td></tr>';
                 console.error(e);
             }
         }
@@ -563,8 +909,9 @@
         loadStats();
         loadCandidates();
         pollStatus();
-        // Poll status every 10 seconds
         setInterval(pollStatus, 10000);
     </script>
+    <script data-goatcounter="https://gapmap.goatcounter.com/count"
+        async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

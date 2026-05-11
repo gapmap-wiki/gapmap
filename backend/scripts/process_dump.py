@@ -19,9 +19,8 @@ TARGET_WIKIS = {
     'afwiki', 'bswiki', 'sqwiki', 'iswiki', 'mkwiki', 'bewiki', 'nnwiki',
 }
 
-# Regex per parsare le righe INSERT
-# Formato: (item_id,'site_id','page_name','...')
-INSERT_RE = re.compile(r"\((\d+),'([^']+)','([^']*)'")
+# Regex: formato è (item_id, page_id, 'wiki', 'title')
+INSERT_RE = re.compile(r"\(\d+,(\d+),'([^']+)','([^']*)'")
 
 
 def process_dump():
@@ -34,6 +33,9 @@ def process_dump():
         return
 
     conn = sqlite3.connect(DB_PATH)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("PRAGMA synchronous=OFF")
+    conn.execute("PRAGMA cache_size=-500000")  # 500MB cache
     c = conn.cursor()
 
     # Pulisci tabelle
@@ -45,7 +47,6 @@ def process_dump():
     total_rows = 0
     saved_rows = 0
     batch = []
-    item_counts = {}
 
     print("Parsing dump (può richiedere 5-15 minuti)...")
 
@@ -69,9 +70,6 @@ def process_dump():
 
                 qid = f"Q{item_id}"
                 batch.append((qid, site_id, page_name))
-
-                # Conta sitelinks per item
-                item_counts[qid] = item_counts.get(qid, 0) + 1
                 saved_rows += 1
 
                 # Salva in batch
@@ -86,20 +84,21 @@ def process_dump():
     # Salva ultimo batch
     if batch:
         c.executemany("INSERT OR IGNORE INTO sitelinks (qid, wiki, title) VALUES (?, ?, ?)", batch)
+        conn.commit()
 
-    # Salva conteggi item
-    print("\nSalvo conteggi sitelinks per item...")
-    items_batch = [(qid, count) for qid, count in item_counts.items()]
-    c.executemany("INSERT OR REPLACE INTO items (qid, num_sitelinks) VALUES (?, ?)", items_batch)
-
+    # Calcola conteggi via SQL (zero memoria extra!)
+    print("\nCalcolo conteggi sitelinks via SQL...")
+    c.execute("INSERT OR REPLACE INTO items (qid, num_sitelinks) SELECT qid, COUNT(*) FROM sitelinks GROUP BY qid")
     conn.commit()
+
+    item_count = c.execute("SELECT COUNT(*) FROM items").fetchone()[0]
     conn.close()
 
     elapsed = time.time() - start
     print(f"\n=== COMPLETATO in {elapsed:.0f}s ===")
     print(f"Righe totali nel dump: {total_rows:,}")
     print(f"Sitelinks salvati: {saved_rows:,}")
-    print(f"Items unici: {len(item_counts):,}")
+    print(f"Items unici: {item_count:,}")
 
 
 if __name__ == '__main__':
