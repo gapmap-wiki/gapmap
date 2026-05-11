@@ -43,7 +43,37 @@
         }
         .container { max-width: 1200px; margin: 0 auto; padding: 20px; position: relative; z-index: 1; }
         
-        /* Pipeline Status Bar */
+        .maintenance-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.75); z-index: 9999; backdrop-filter: blur(6px);
+            align-items: center; justify-content: center;
+        }
+        .maintenance-overlay.active { display: flex; }
+        .maintenance-box {
+            background: var(--surface); border: 2px solid var(--yellow); border-radius: 16px;
+            padding: 36px 32px; width: 90%; max-width: 480px; text-align: center;
+            animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .maintenance-emoji { font-size: 3rem; margin-bottom: 16px; }
+        .maintenance-box h2 {
+            font-family: 'JetBrains Mono', monospace; font-size: 1.3rem;
+            color: var(--yellow); margin-bottom: 12px;
+        }
+        .maintenance-box p {
+            font-size: 0.95rem; color: var(--text-dim); line-height: 1.7; margin-bottom: 10px;
+        }
+        .maintenance-box .pulse-text {
+            font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+            color: var(--yellow); margin-top: 16px; animation: pulse 2s infinite;
+        }
+        .maintenance-close {
+            margin-top: 20px; background: var(--yellow); color: #000; border: none;
+            border-radius: 8px; padding: 10px 28px; font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: all 0.2s;
+        }
+        .maintenance-close:hover { transform: scale(1.05); box-shadow: 0 0 20px rgba(251,191,36,0.3); }
+
         .pipeline-status {
             display: flex; align-items: center; gap: 12px;
             background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
@@ -54,9 +84,7 @@
         .pipeline-status.state-downloading { border-color: var(--blue); }
         .pipeline-status.state-processing { border-color: var(--yellow); }
         .pipeline-status.state-error { border-color: var(--red); }
-        .pipeline-dot {
-            width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
-        }
+        .pipeline-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
         .state-idle .pipeline-dot { background: var(--accent); }
         .state-downloading .pipeline-dot { background: var(--blue); animation: pulse 1s infinite; }
         .state-processing .pipeline-dot { background: var(--yellow); animation: pulse 1s infinite; }
@@ -86,7 +114,6 @@
         .status-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; }
         @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
 
-        /* Reading Settings Button */
         .settings-btn {
             display: flex; align-items: center; gap: 6px;
             background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
@@ -96,7 +123,6 @@
         .settings-btn:hover { border-color: var(--accent); color: var(--accent); }
         .settings-btn svg { width: 14px; height: 14px; }
 
-        /* Settings Panel */
         .settings-overlay {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.6); z-index: 1000; backdrop-filter: blur(4px);
@@ -140,15 +166,12 @@
             color: var(--text); font-weight: 500;
         }
 
-        /* Custom color pickers */
         .custom-section { border-top: 1px solid var(--border); padding-top: 16px; margin-top: 8px; }
         .custom-section h3 {
             font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
             color: var(--text); margin-bottom: 12px;
         }
-        .color-row {
-            display: flex; align-items: center; gap: 10px; margin-bottom: 10px;
-        }
+        .color-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
         .color-row label {
             font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
             color: var(--text-dim); min-width: 80px;
@@ -180,7 +203,6 @@
         .stat-number { font-family: 'JetBrains Mono', monospace; font-size: 1.8rem; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
         .stat-label { font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
         
-        /* How to use box */
         .how-to-use {
             background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
             padding: 16px 20px; margin-bottom: 16px; font-size: 0.88rem; color: var(--text-dim); line-height: 1.7;
@@ -200,6 +222,7 @@
             background: var(--bg); border: 1px solid var(--border); color: var(--accent);
             padding: 4px 8px; border-radius: 4px; font-family: 'JetBrains Mono', monospace;
             font-size: 0.85rem; font-weight: 700; cursor: pointer; appearance: auto;
+            max-width: 160px;
         }
         .lang-select.target { color: var(--orange); }
         .filter-btn {
@@ -208,6 +231,22 @@
             font-size: 0.8rem; cursor: pointer; transition: all 0.2s; appearance: auto;
         }
         .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+
+        .ns-toggle {
+            display: flex; align-items: center; gap: 8px;
+            background: var(--surface); border: 1px solid var(--border); border-radius: 6px;
+            padding: 8px 14px; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+            color: var(--text-dim); cursor: pointer; transition: all 0.2s; user-select: none;
+        }
+        .ns-toggle:hover { border-color: var(--accent); color: var(--text); }
+        .ns-toggle.active { border-color: var(--accent); color: var(--accent); }
+        .ns-toggle input { display: none; }
+        .ns-dot {
+            width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--text-dim);
+            transition: all 0.2s; flex-shrink: 0;
+        }
+        .ns-toggle.active .ns-dot { background: var(--accent); border-color: var(--accent); }
+
         .table-container { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 40px; }
         .table-header-bar {
             display: flex; align-items: center; justify-content: space-between;
@@ -225,7 +264,8 @@
         .rank { color: var(--text-dim); font-size: 0.75rem; }
         .article-title { color: var(--text); font-family: 'Inter', sans-serif; font-weight: 600; font-size: 0.9rem; text-decoration: none; display: block; }
         .article-title:hover { color: var(--accent); }
-        .qid { color: var(--text-dim); font-size: 0.7rem; display: block; margin-top: 2px; text-decoration: none; }
+        .article-meta { display: flex; align-items: center; gap: 8px; margin-top: 3px; flex-wrap: wrap; }
+        .qid { color: var(--text-dim); font-size: 0.68rem; text-decoration: none; }
         .qid:hover { color: var(--blue); }
         .score-bar-container { display: flex; align-items: center; gap: 10px; }
         .score-value { color: var(--accent); font-weight: 700; min-width: 40px; }
@@ -247,7 +287,6 @@
             padding: 16px 20px; margin-bottom: 40px; font-size: 0.85rem; color: var(--text-dim); line-height: 1.6;
         }
         .relevance-note strong { color: var(--accent); }
-        /* FAQ */
         .faq-section { margin-bottom: 40px; }
         .faq-section h2 {
             font-family: 'JetBrains Mono', monospace; font-size: 1.3rem;
@@ -274,14 +313,11 @@
             font-size: 11px; padding: 12px; background: rgba(255,255,255,0.05);
             border-radius: 4px; overflow-x: auto; margin: 8px 0;
         }
-        .faq-answer code {
-            background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 3px;
-        }
+        .faq-answer code { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 3px; }
         .faq-answer .formula-block {
             display: block; text-align: center; font-family: 'JetBrains Mono', monospace;
             padding: 8px; margin: 8px 0; background: rgba(255,255,255,0.03); border-radius: 4px;
         }
-        /* Footer */
         .footer { text-align: center; padding: 40px 0; border-top: 1px solid var(--border); font-size: 0.8rem; color: var(--text-dim); }
         .footer a { color: var(--accent); text-decoration: none; }
         .footer-links { display: flex; justify-content: center; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
@@ -292,6 +328,7 @@
             font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; transition: all 0.2s;
         }
         .footer-link:hover { border-color: var(--accent); color: var(--accent); }
+
         @media (max-width: 768px) {
             .container { padding: 12px; }
             .stats-row { grid-template-columns: repeat(2, 1fr); }
@@ -300,10 +337,55 @@
             .pipeline-status { flex-wrap: wrap; }
             .pipeline-progress-bar { width: 80px; }
             .theme-grid { grid-template-columns: repeat(2, 1fr); }
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .lang-selector {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                width: 100%;
+            }
+            .lang-selector .arrow {
+                text-align: center;
+                transform: rotate(90deg);
+                font-size: 1.2rem;
+            }
+            .lang-select {
+                max-width: 100%;
+                width: 100%;
+                padding: 10px 12px;
+                font-size: 0.9rem;
+            }
+            .filter-btn {
+                width: 100%;
+                padding: 12px 16px;
+            }
+            .ns-toggle {
+                width: 100%;
+                justify-content: center;
+                padding: 12px 14px;
+            }
+            .header-right {
+                width: 100%;
+                justify-content: space-between;
+            }
         }
     </style>
 </head>
 <body>
+    <div class="maintenance-overlay" id="maintenance-overlay">
+        <div class="maintenance-box">
+            <div class="maintenance-emoji">🔧🚧</div>
+            <h2>Sto smanettando!</h2>
+            <p>Hey! I'm currently working on the site — updates, fixes, and various improvements. Things might not work perfectly (or at all 😅).</p>
+            <p><strong style="color: var(--yellow);">As long as you see this, I am working</strong> Once gone, the website is ready!</p>
+            <div class="pulse-text">⚡ dev in progress...</div>
+            <button class="maintenance-close" id="maintenance-close">Visit the website anyway</button>
+        </div>
+    </div>
+
     <div class="container">
         <header class="header">
             <a href="/" class="logo">gapmap<span>.wiki</span></a>
@@ -317,22 +399,17 @@
                 </button>
                 <div class="status">
                     <div class="status-dot"></div>
-                    <span>live — data from Wikidata</span>
+                    <span id="lang-status">live — loading languages...</span>
                 </div>
             </div>
         </header>
 
-        <!-- Settings Overlay -->
         <div class="settings-overlay" id="settings-overlay">
             <div class="settings-panel">
                 <button class="settings-close" id="close-settings">&times;</button>
                 <h2>⚙ Reading Settings</h2>
                 <p>Choose a color scheme that works best for you. Changes apply instantly to your session.</p>
-                
-                <div class="theme-grid" id="theme-grid">
-                    <!-- Themes will be injected by JS -->
-                </div>
-
+                <div class="theme-grid" id="theme-grid"></div>
                 <div class="custom-section">
                     <h3>Custom colors</h3>
                     <div class="color-row">
@@ -359,7 +436,6 @@
             </div>
         </div>
 
-        <!-- Pipeline Status -->
         <div class="pipeline-status state-idle" id="pipeline-bar">
             <div class="pipeline-dot"></div>
             <span class="pipeline-label">pipeline:</span>
@@ -378,7 +454,7 @@
         <div class="stats-row">
             <div class="stat-card">
                 <div class="stat-number" id="stat-total">—</div>
-                <div class="stat-label">Gaps Found</div>
+                <div class="stat-label">Total Items</div>
             </div>
             <div class="stat-card">
                 <div class="stat-number" id="stat-max">—</div>
@@ -389,12 +465,11 @@
                 <div class="stat-label">Avg Sitelinks</div>
             </div>
             <div class="stat-card">
-                <div class="stat-number">3d</div>
-                <div class="stat-label">Update Frequency</div>
+                <div class="stat-number" id="stat-langs">—</div>
+                <div class="stat-label">Languages</div>
             </div>
         </div>
 
-        <!-- How to use explanation -->
         <div class="how-to-use">
             <div class="step">
                 <span class="step-num">1.</span>
@@ -406,50 +481,26 @@
             </div>
             <div class="step">
                 <span class="step-num">3.</span>
-                <span>Browse the results. Click any title to read the source article. The <strong>Langs</strong> column shows how many Wikipedias already have it — if 50 languages have it and yours doesn't, that's a big gap.</span>
+                <span>Browse the results. Click any title to open the <strong>source Wikipedia article</strong> directly. The Wikidata link below shows all language versions.</span>
             </div>
             <div class="step">
                 <span class="step-num">4.</span>
                 <span>Be <strong>Patient</strong>, if results are not immediately available, they will be loaded in a few seconds.</span>
+            </div>
+            <div class="step">
+                <span class="step-num">5.</span>
+                <span>The <strong>articles only</strong> toggle filters out non-article pages (categories, templates, portals, user pages, etc.) and shows only real encyclopedic content.</span>
             </div>
         </div>
 
         <div class="controls">
             <div class="lang-selector">
                 <select class="lang-select" id="source-lang">
-                    <option value="en" selected>EN</option>
-                    <option value="de">DE</option>
-                    <option value="fr">FR</option>
-                    <option value="es">ES</option>
-                    <option value="ru">RU</option>
-                    <option value="ja">JA</option>
-                    <option value="zh">ZH</option>
-                    <option value="pt">PT</option>
-                    <option value="ar">AR</option>
-                    <option value="hi">HI</option>
+                    <option value="en">EN — English</option>
                 </select>
                 <span class="arrow">→</span>
                 <select class="lang-select target" id="target-lang">
-                    <option value="it" selected>IT</option>
-                    <option value="de">DE</option>
-                    <option value="fr">FR</option>
-                    <option value="es">ES</option>
-                    <option value="en">EN</option>
-                    <option value="ru">RU</option>
-                    <option value="ja">JA</option>
-                    <option value="pt">PT</option>
-                    <option value="ar">AR</option>
-                    <option value="nl">NL</option>
-                    <option value="pl">PL</option>
-                    <option value="uk">UK</option>
-                    <option value="hy">HY</option>
-                    <option value="ka">KA</option>
-                    <option value="he">HE</option>
-                    <option value="ko">KO</option>
-                    <option value="tr">TR</option>
-                    <option value="sv">SV</option>
-                    <option value="fi">FI</option>
-                    <option value="da">DA</option>
+                    <option value="it">IT — Italiano</option>
                 </select>
             </div>
             <select id="min-langs" class="filter-btn">
@@ -460,6 +511,11 @@
                 <option value="40">40+ langs</option>
                 <option value="50">50+ langs</option>
             </select>
+            <label class="ns-toggle active" id="ns-toggle">
+                <input type="checkbox" id="exclude-ns" checked>
+                <span class="ns-dot"></span>
+                articles only
+            </label>
         </div>
 
         <div class="relevance-note">
@@ -496,10 +552,8 @@
             </div>
         </div>
 
-        <!-- FAQ Section -->
         <section class="faq-section" id="faq">
             <h2>FAQ</h2>
-
             <div class="faq-item open">
                 <div class="faq-question">
                     <span>How did GapMap start?</span>
@@ -509,7 +563,6 @@
                     My name is Mike. One day I was reading an article on English Wikipedia and wanted to share it with a friend who doesn't read English. I figured I'd just translate it myself. Then I thought...how many times does this happen? How many important articles exist in one language but not another, and nobody even knows they're missing? That question became GapMap: a tool that systematically finds and ranks these knowledge gaps across every Wikipedia.
                 </div>
             </div>
-
             <div class="faq-item">
                 <div class="faq-question">
                     <span>How does it work?</span>
@@ -517,96 +570,62 @@
                 </div>
                 <div class="faq-answer">
                     <p><strong style="color: #60a5fa;">Simple version</strong></p>
-                    <p>
-                        Every few days we download the full list of every Wikipedia article in every language from Wikidata. For each article, we count how many languages have it. If an article exists in 50 languages but not in yours, it's probably important and missing. You pick a source language (e.g. English) and a target (e.g. Italian), and we show you what's missing, ranked by how many other Wikipedias already have it. The higher the number, the bigger the gap.
-                    </p>
+                    <p>Every few days we download the full list of every Wikipedia article in every language from Wikidata. For each article, we count how many languages have it. If an article exists in 50 languages but not in yours, it's probably important and missing.</p>
                     <p style="margin-top: 16px;"><strong style="color: #60a5fa;">Technical version</strong></p>
-                    <p>
-                        The system ingests Wikidata's <code>wb_items_per_site.sql.gz</code> dump, which maps each item Q<sub>id</sub> to its sitelinks across all wikis. Updated every ~3 days.
-                    </p>
-                    <p>
-                        For each item <em>i</em>, we define its coverage set:
+                    <p>The system ingests Wikidata's <code>wb_items_per_site.sql.gz</code> dump, which maps each item to its sitelinks across all wikis. Updated every ~3 days.</p>
+                    <p>For each item <em>i</em>, we define its coverage set:
                         <span class="formula-block">C(i) = { w ∈ W : sitelink(i, w) ≠ ∅ }</span>
-                        where W = the 56 monitored Wikipedias. |C(i)| is our proxy for universal notability.
+                        where W = the monitored Wikipedias. |C(i)| is our proxy for universal notability.
                     </p>
-                    <p>
-                        Given source wiki <em>s</em> and target wiki <em>t</em>, the gap set is:
+                    <p>Given source wiki <em>s</em> and target wiki <em>t</em>, the gap set is:
                         <span class="formula-block">G(s,t) = { i : s ∈ C(i) ∧ t ∉ C(i) }</span>
-                        Ranking is by |C(i)| descending with configurable threshold τ ∈ [1, max(|C|)].
-                    </p>
-                    <p>The executed query:</p>
-<pre>SELECT i.qid, i.num_sitelinks, s.title
-FROM items i
-JOIN sitelinks s ON i.qid = s.qid AND s.wiki = :source
-WHERE i.num_sitelinks >= :τ
-AND NOT EXISTS (
-    SELECT 1 FROM sitelinks s2
-    WHERE s2.qid = i.qid AND s2.wiki = :target
-)
-ORDER BY i.num_sitelinks DESC</pre>
-                    <p>
-                        With B-tree indexes on <code>(qid, wiki)</code>, the NOT EXISTS subquery is O(log n) per item, making the full query O(k · log n) where k = |G(s,t)| with |C(i)| ≥ τ. On ~60M sitelinks and ~23M items, typical response time is &lt;2s for τ ≥ 30.
+                        Ranking is by |C(i)| descending with configurable threshold.
                     </p>
                 </div>
             </div>
-
             <div class="faq-item">
                 <div class="faq-question">
                     <span>What does the score mean?</span>
                     <span class="toggle">+</span>
                 </div>
                 <div class="faq-answer">
-                    The score ranks how "important" a missing article is for a given target language. It combines four signals: neighbor coverage (do culturally/geographically nearby languages already have it?), total sitelinks (how many Wikipedias have it globally?), pageviews from the target country (are people already looking for it?), and source article quality. A score of 9+ means it's a critical gap.
+                    The score ranks how "important" a missing article is. It combines neighbor coverage (do culturally nearby languages have it?), total sitelinks, pageviews from the target country, and source article quality. A score of 9+ means it's a critical gap.
                 </div>
             </div>
-
             <div class="faq-item">
                 <div class="faq-question">
                     <span>Where does the data come from?</span>
                     <span class="toggle">+</span>
                 </div>
                 <div class="faq-answer">
-                    All data comes from Wikidata, the structured database behind Wikipedia. We process the official Wikidata dumps to build a complete index of which articles exist in which languages. The data is refreshed every 3 days. No AI, no guessing — just cross-referencing public databases.
+                    All data comes from Wikidata, the structured database behind Wikipedia. We process the official dumps to build a complete index of which articles exist in which languages. Refreshed every 3 days. No AI, no guessing — just cross-referencing public databases.
                 </div>
             </div>
-
-            <div class="faq-item">
-                <div class="faq-question">
-                    <span>What are "neighbor languages"?</span>
-                    <span class="toggle">+</span>
-                </div>
-                <div class="faq-answer">
-                    Every language has culturally and geographically close neighbors. For Italian, that's French, Spanish, Portuguese, German, and Catalan. For Armenian, it's Russian, Georgian, Turkish, and Persian. If all your neighbor languages have an article and yours doesn't, that's a strong signal it's relevant for your readers, not just globally important, but specifically useful in your context.
-                </div>
-            </div>
-
             <div class="faq-item">
                 <div class="faq-question">
                     <span>Can I contribute?</span>
                     <span class="toggle">+</span>
                 </div>
                 <div class="faq-answer">
-                    Yes! GapMap is designed to help Wikipedia editors prioritize their work. Find an article that's missing in your language, click the link to read it in the source language, then create it on your Wikipedia. You can also help improve GapMap itself — the project is open source.
+                    Yes! Find an article that's missing in your language, click the link to read it in the source language, then create it on your Wikipedia. You can also help improve GapMap itself — the project is open source.
                 </div>
             </div>
-
             <div class="faq-item">
                 <div class="faq-question">
                     <span>Why do some results look wrong?</span>
                     <span class="toggle">+</span>
                 </div>
                 <div class="faq-answer">
-                    Sometimes an article exists in the target Wikipedia under a different name or structure, but isn't linked on Wikidata. Other times, a topic is covered within a broader article rather than having its own page. We're continuously improving filters to reduce false positives. If you spot something wrong, let us know.
+                    Sometimes an article exists in the target Wikipedia under a different name but isn't linked on Wikidata. Other times, a topic is covered within a broader article. We're continuously improving filters to reduce false positives.
                 </div>
             </div>
-
             <div class="faq-item">
                 <div class="faq-question">
                     <span>Is this affiliated with Wikipedia?</span>
                     <span class="toggle">+</span>
                 </div>
                 <div class="faq-answer">
-                    No. GapMap is an independent project. It uses publicly available data from Wikidata and Wikipedia under their open licenses, but it's not endorsed by or affiliated with the Wikimedia Foundation.
+                    No. GapMap is an independent project. It uses publicly available data from Wikidata under their open licenses, but it's not endorsed by or affiliated with the Wikimedia Foundation.
                 </div>
             </div>
         </section>
@@ -621,48 +640,47 @@ ORDER BY i.num_sitelinks DESC</pre>
     </div>
 
     <script>
+        // ============================================================
+        // MAINTENANCE MODE: 1 = show popup, 0 = hide
+        const MAINTENANCE_MODE = 0;
+        // ============================================================
+
+        if (MAINTENANCE_MODE) {
+            document.getElementById('maintenance-overlay').classList.add('active');
+        }
+        document.getElementById('maintenance-close').addEventListener('click', () => {
+            document.getElementById('maintenance-overlay').classList.remove('active');
+        });
+
+        const LANG_NAMES = {
+            af: 'Afrikaans', ar: 'العربية', az: 'Azərbaycanca', be: 'Беларуская',
+            bg: 'Български', bn: 'বাংলা', bs: 'Bosanski', ca: 'Català',
+            cs: 'Čeština', da: 'Dansk', de: 'Deutsch', el: 'Ελληνικά',
+            en: 'English', es: 'Español', et: 'Eesti', eu: 'Euskara',
+            fi: 'Suomi', fr: 'Français', gl: 'Galego', he: 'עברית',
+            hi: 'हिन्दी', hr: 'Hrvatski', hu: 'Magyar', hy: 'Հայերեն',
+            id: 'Bahasa Indonesia', is: 'Íslenska', it: 'Italiano', ja: '日本語',
+            ka: 'ქართული', kk: 'Қазақша', ko: '한국어', lt: 'Lietuvių',
+            lv: 'Latviešu', mk: 'Македонски', ml: 'മലയാളം', ms: 'Bahasa Melayu',
+            nl: 'Nederlands', nn: 'Nynorsk', no: 'Norsk', pl: 'Polski',
+            pt: 'Português', ro: 'Română', ru: 'Русский', sk: 'Slovenčina',
+            sl: 'Slovenščina', sq: 'Shqip', sr: 'Српски', sv: 'Svenska',
+            ta: 'தமிழ்', te: 'తెలుగు', th: 'ไทย', tr: 'Türkçe',
+            uk: 'Українська', uz: 'Oʻzbekcha', vi: 'Tiếng Việt', zh: '中文'
+        };
+
         // ===== THEME SYSTEM =====
         const themes = [
-            {
-                id: 'default', name: 'Hacker',
-                colors: { bg: '#0a0a0f', surface: '#12121a', border: '#1e1e2e', accent: '#00ff88', 'accent-dim': '#00ff8822', text: '#e0e0e0', 'text-dim': '#666680', orange: '#ff6b35', blue: '#4ecdc4', yellow: '#fbbf24', red: '#ef4444', 'grid-color': 'rgba(0,255,136,0.03)' }
-            },
-            {
-                id: 'light', name: 'Light',
-                colors: { bg: '#f8f9fa', surface: '#ffffff', border: '#e2e8f0', accent: '#2563eb', 'accent-dim': '#2563eb22', text: '#1a202c', 'text-dim': '#64748b', orange: '#ea580c', blue: '#0891b2', yellow: '#d97706', red: '#dc2626', 'grid-color': 'rgba(37,99,235,0.04)' }
-            },
-            {
-                id: 'nord', name: 'Nord',
-                colors: { bg: '#2e3440', surface: '#3b4252', border: '#434c5e', accent: '#88c0d0', 'accent-dim': '#88c0d022', text: '#eceff4', 'text-dim': '#7b88a1', orange: '#d08770', blue: '#81a1c1', yellow: '#ebcb8b', red: '#bf616a', 'grid-color': 'rgba(136,192,208,0.04)' }
-            },
-            {
-                id: 'solarized', name: 'Solarized',
-                colors: { bg: '#002b36', surface: '#073642', border: '#094959', accent: '#2aa198', 'accent-dim': '#2aa19822', text: '#839496', 'text-dim': '#586e75', orange: '#cb4b16', blue: '#268bd2', yellow: '#b58900', red: '#dc322f', 'grid-color': 'rgba(42,161,152,0.04)' }
-            },
-            {
-                id: 'monokai', name: 'Monokai',
-                colors: { bg: '#272822', surface: '#1e1f1c', border: '#3e3d32', accent: '#a6e22e', 'accent-dim': '#a6e22e22', text: '#f8f8f2', 'text-dim': '#75715e', orange: '#fd971f', blue: '#66d9ef', yellow: '#e6db74', red: '#f92672', 'grid-color': 'rgba(166,226,46,0.04)' }
-            },
-            {
-                id: 'dracula', name: 'Dracula',
-                colors: { bg: '#282a36', surface: '#21222c', border: '#44475a', accent: '#50fa7b', 'accent-dim': '#50fa7b22', text: '#f8f8f2', 'text-dim': '#6272a4', orange: '#ffb86c', blue: '#8be9fd', yellow: '#f1fa8c', red: '#ff5555', 'grid-color': 'rgba(80,250,123,0.04)' }
-            },
-            {
-                id: 'highcontrast', name: 'High Contrast',
-                colors: { bg: '#000000', surface: '#0a0a0a', border: '#333333', accent: '#ffffff', 'accent-dim': '#ffffff22', text: '#ffffff', 'text-dim': '#aaaaaa', orange: '#ff8800', blue: '#00ccff', yellow: '#ffff00', red: '#ff0000', 'grid-color': 'rgba(255,255,255,0.05)' }
-            },
-            {
-                id: 'sepia', name: 'Sepia',
-                colors: { bg: '#f4ecd8', surface: '#fdf6e3', border: '#d6ceb5', accent: '#6b4c2a', 'accent-dim': '#6b4c2a22', text: '#3b2f1e', 'text-dim': '#8b7355', orange: '#c25e1a', blue: '#2e6b8a', yellow: '#a67c00', red: '#a03030', 'grid-color': 'rgba(107,76,42,0.04)' }
-            },
-            {
-                id: 'ocean', name: 'Ocean',
-                colors: { bg: '#0b1929', surface: '#0d2137', border: '#163354', accent: '#4fc3f7', 'accent-dim': '#4fc3f722', text: '#e0f0ff', 'text-dim': '#5a8aab', orange: '#ff8a65', blue: '#29b6f6', yellow: '#ffd54f', red: '#ef5350', 'grid-color': 'rgba(79,195,247,0.04)' }
-            },
-            {
-                id: 'rose', name: 'Rosé',
-                colors: { bg: '#1a1118', surface: '#231620', border: '#3d2233', accent: '#f472b6', 'accent-dim': '#f472b622', text: '#fce7f3', 'text-dim': '#9b5a7a', orange: '#fb923c', blue: '#a78bfa', yellow: '#fbbf24', red: '#f43f5e', 'grid-color': 'rgba(244,114,182,0.04)' }
-            }
+            { id: 'default', name: 'Hacker', colors: { bg: '#0a0a0f', surface: '#12121a', border: '#1e1e2e', accent: '#00ff88', 'accent-dim': '#00ff8822', text: '#e0e0e0', 'text-dim': '#666680', orange: '#ff6b35', blue: '#4ecdc4', yellow: '#fbbf24', red: '#ef4444', 'grid-color': 'rgba(0,255,136,0.03)' } },
+            { id: 'light', name: 'Light', colors: { bg: '#f8f9fa', surface: '#ffffff', border: '#e2e8f0', accent: '#2563eb', 'accent-dim': '#2563eb22', text: '#1a202c', 'text-dim': '#64748b', orange: '#ea580c', blue: '#0891b2', yellow: '#d97706', red: '#dc2626', 'grid-color': 'rgba(37,99,235,0.04)' } },
+            { id: 'nord', name: 'Nord', colors: { bg: '#2e3440', surface: '#3b4252', border: '#434c5e', accent: '#88c0d0', 'accent-dim': '#88c0d022', text: '#eceff4', 'text-dim': '#7b88a1', orange: '#d08770', blue: '#81a1c1', yellow: '#ebcb8b', red: '#bf616a', 'grid-color': 'rgba(136,192,208,0.04)' } },
+            { id: 'solarized', name: 'Solarized', colors: { bg: '#002b36', surface: '#073642', border: '#094959', accent: '#2aa198', 'accent-dim': '#2aa19822', text: '#839496', 'text-dim': '#586e75', orange: '#cb4b16', blue: '#268bd2', yellow: '#b58900', red: '#dc322f', 'grid-color': 'rgba(42,161,152,0.04)' } },
+            { id: 'monokai', name: 'Monokai', colors: { bg: '#272822', surface: '#1e1f1c', border: '#3e3d32', accent: '#a6e22e', 'accent-dim': '#a6e22e22', text: '#f8f8f2', 'text-dim': '#75715e', orange: '#fd971f', blue: '#66d9ef', yellow: '#e6db74', red: '#f92672', 'grid-color': 'rgba(166,226,46,0.04)' } },
+            { id: 'dracula', name: 'Dracula', colors: { bg: '#282a36', surface: '#21222c', border: '#44475a', accent: '#50fa7b', 'accent-dim': '#50fa7b22', text: '#f8f8f2', 'text-dim': '#6272a4', orange: '#ffb86c', blue: '#8be9fd', yellow: '#f1fa8c', red: '#ff5555', 'grid-color': 'rgba(80,250,123,0.04)' } },
+            { id: 'highcontrast', name: 'High Contrast', colors: { bg: '#000000', surface: '#0a0a0a', border: '#333333', accent: '#ffffff', 'accent-dim': '#ffffff22', text: '#ffffff', 'text-dim': '#aaaaaa', orange: '#ff8800', blue: '#00ccff', yellow: '#ffff00', red: '#ff0000', 'grid-color': 'rgba(255,255,255,0.05)' } },
+            { id: 'sepia', name: 'Sepia', colors: { bg: '#f4ecd8', surface: '#fdf6e3', border: '#d6ceb5', accent: '#6b4c2a', 'accent-dim': '#6b4c2a22', text: '#3b2f1e', 'text-dim': '#8b7355', orange: '#c25e1a', blue: '#2e6b8a', yellow: '#a67c00', red: '#a03030', 'grid-color': 'rgba(107,76,42,0.04)' } },
+            { id: 'ocean', name: 'Ocean', colors: { bg: '#0b1929', surface: '#0d2137', border: '#163354', accent: '#4fc3f7', 'accent-dim': '#4fc3f722', text: '#e0f0ff', 'text-dim': '#5a8aab', orange: '#ff8a65', blue: '#29b6f6', yellow: '#ffd54f', red: '#ef5350', 'grid-color': 'rgba(79,195,247,0.04)' } },
+            { id: 'rose', name: 'Rosé', colors: { bg: '#1a1118', surface: '#231620', border: '#3d2233', accent: '#f472b6', 'accent-dim': '#f472b622', text: '#fce7f3', 'text-dim': '#9b5a7a', orange: '#fb923c', blue: '#a78bfa', yellow: '#fbbf24', red: '#f43f5e', 'grid-color': 'rgba(244,114,182,0.04)' } }
         ];
 
         let activeTheme = 'default';
@@ -670,16 +688,13 @@ ORDER BY i.num_sitelinks DESC</pre>
         function applyTheme(themeId) {
             const theme = themes.find(t => t.id === themeId);
             if (!theme) return;
-            const root = document.documentElement;
             Object.entries(theme.colors).forEach(([key, value]) => {
-                root.style.setProperty('--' + key, value);
+                document.documentElement.style.setProperty('--' + key, value);
             });
             activeTheme = themeId;
-            // Update active state in UI
             document.querySelectorAll('.theme-card').forEach(card => {
                 card.classList.toggle('active', card.dataset.theme === themeId);
             });
-            // Update custom color inputs
             document.getElementById('custom-bg').value = theme.colors.bg;
             document.getElementById('custom-bg-hex').value = theme.colors.bg;
             document.getElementById('custom-surface').value = theme.colors.surface;
@@ -708,7 +723,6 @@ ORDER BY i.num_sitelinks DESC</pre>
             });
         }
 
-        // Custom color handlers
         function setupCustomColors() {
             const pairs = [
                 { picker: 'custom-bg', hex: 'custom-bg-hex', prop: '--bg' },
@@ -726,7 +740,6 @@ ORDER BY i.num_sitelinks DESC</pre>
                         document.documentElement.style.setProperty('--accent-dim', e.target.value + '22');
                         document.documentElement.style.setProperty('--grid-color', e.target.value + '0a');
                     }
-                    // Deselect preset themes
                     document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('active'));
                 });
                 hexEl.addEventListener('change', (e) => {
@@ -742,7 +755,6 @@ ORDER BY i.num_sitelinks DESC</pre>
             });
         }
 
-        // Settings panel open/close
         document.getElementById('open-settings').addEventListener('click', () => {
             document.getElementById('settings-overlay').classList.add('open');
         });
@@ -750,19 +762,66 @@ ORDER BY i.num_sitelinks DESC</pre>
             document.getElementById('settings-overlay').classList.remove('open');
         });
         document.getElementById('settings-overlay').addEventListener('click', (e) => {
-            if (e.target === e.currentTarget) {
-                e.currentTarget.classList.remove('open');
-            }
+            if (e.target === e.currentTarget) e.currentTarget.classList.remove('open');
         });
 
         renderThemeGrid();
         setupCustomColors();
+
+        // ===== NAMESPACE TOGGLE =====
+        const nsToggle = document.getElementById('ns-toggle');
+        const nsCheckbox = document.getElementById('exclude-ns');
+        nsToggle.addEventListener('click', () => {
+            nsCheckbox.checked = !nsCheckbox.checked;
+            nsToggle.classList.toggle('active', nsCheckbox.checked);
+            offset = 0;
+            loadCandidates();
+        });
 
         // ===== MAIN APP =====
         const LIMIT = 20;
         let offset = 0;
         let total = 0;
         let maxScore = 56;
+
+        // ===== INSTANT STATS FROM STATIC FILE =====
+        fetch('/stats.json')
+            .then(r => r.json())
+            .then(d => {
+                document.getElementById('stat-total').textContent = d.total_candidates.toLocaleString();
+                document.getElementById('stat-max').textContent = d.max_langs;
+                document.getElementById('stat-avg').textContent = d.avg_langs;
+                document.getElementById('stat-langs').textContent = d.num_languages;
+                maxScore = d.max_langs || 56;
+            })
+            .catch(() => {
+                // Fallback to API if stats.json missing
+                loadStatsFromAPI();
+            });
+
+        function loadStatsFromAPI() {
+            fetch('/api/stats')
+                .then(r => r.json())
+                .then(d => {
+                    document.getElementById('stat-total').textContent = d.total_candidates.toLocaleString();
+                    document.getElementById('stat-max').textContent = d.max_langs;
+                    document.getElementById('stat-avg').textContent = d.avg_langs;
+                    maxScore = d.max_langs || 56;
+                })
+                .catch(e => console.error(e));
+        }
+
+        // ===== AUTO-DETECT USER LANGUAGE =====
+        function detectUserLang() {
+            const raw = (navigator.language || navigator.userLanguage || 'en');
+            return raw.split('-')[0].toLowerCase();
+        }
+
+        function getDefaultSource(userLang) {
+            // Source = biggest wiki that isn't the user's own language
+            if (userLang === 'en') return 'de';
+            return 'en';
+        }
 
         function formatBytes(bytes) {
             if (bytes === 0) return '0 B';
@@ -783,6 +842,56 @@ ORDER BY i.num_sitelinks DESC</pre>
             if (hrs < 24) return hrs + 'h ago';
             const days = Math.floor(hrs / 24);
             return days + 'd ago';
+        }
+
+        // ===== LOAD LANGUAGES =====
+        async function loadLanguages() {
+            try {
+                const r = await fetch('/api/languages');
+                const d = await r.json();
+                const langs = d.languages;
+
+                const sourceSelect = document.getElementById('source-lang');
+                const targetSelect = document.getElementById('target-lang');
+
+                const priority = ['en', 'de', 'fr', 'es', 'it', 'pt', 'ru', 'ja', 'zh', 'ar', 'nl', 'pl', 'sv', 'cs', 'ko', 'tr', 'uk', 'hi'];
+                const sorted = [...langs].sort((a, b) => {
+                    const ai = priority.indexOf(a);
+                    const bi = priority.indexOf(b);
+                    if (ai !== -1 && bi !== -1) return ai - bi;
+                    if (ai !== -1) return -1;
+                    if (bi !== -1) return 1;
+                    return a.localeCompare(b);
+                });
+
+                const buildOptions = (selected) => sorted.map(code => {
+                    const name = LANG_NAMES[code] || code;
+                    const sel = code === selected ? ' selected' : '';
+                    return `<option value="${code}"${sel}>${code.toUpperCase()} — ${name}</option>`;
+                }).join('');
+
+                // Auto-detect: target = user's language, source = en (or de if user is en)
+                const userLang = detectUserLang();
+                const defaultSource = getDefaultSource(userLang);
+                const targetLang = sorted.includes(userLang) ? userLang : 'it';
+                const sourceLang = sorted.includes(defaultSource) ? defaultSource : 'en';
+                // Avoid same source and target
+                const finalTarget = (targetLang === sourceLang) ? 'it' : targetLang;
+
+                sourceSelect.innerHTML = buildOptions(sourceLang);
+                targetSelect.innerHTML = buildOptions(finalTarget);
+
+                document.getElementById('lang-status').textContent = `live — ${langs.length} languages`;
+                if (!document.getElementById('stat-langs').textContent || document.getElementById('stat-langs').textContent === '—') {
+                    document.getElementById('stat-langs').textContent = langs.length;
+                }
+
+                loadCandidates();
+            } catch(e) {
+                console.error('Failed to load languages:', e);
+                document.getElementById('lang-status').textContent = 'live — fallback mode';
+                loadCandidates();
+            }
         }
 
         async function pollStatus() {
@@ -817,39 +926,17 @@ ORDER BY i.num_sitelinks DESC</pre>
             } catch(e) { console.error('Status poll error:', e); }
         }
 
-        function animateCounter(el, target, duration) {
-            const startTime = performance.now();
-            function update(currentTime) {
-                const elapsed = currentTime - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                el.textContent = Math.floor(eased * target).toLocaleString();
-                if (progress < 1) requestAnimationFrame(update);
-            }
-            requestAnimationFrame(update);
-        }
-
-        async function loadStats() {
-            try {
-                const r = await fetch('/api/stats');
-                const d = await r.json();
-                animateCounter(document.getElementById('stat-total'), d.total_candidates, 1500);
-                document.getElementById('stat-max').textContent = d.max_langs;
-                document.getElementById('stat-avg').textContent = d.avg_langs;
-                maxScore = d.max_langs || 56;
-            } catch(e) { console.error(e); }
-        }
-
         async function loadCandidates() {
             const minLangs = document.getElementById('min-langs').value;
             const source = document.getElementById('source-lang').value;
             const target = document.getElementById('target-lang').value;
+            const excludeNs = document.getElementById('exclude-ns').checked;
             document.getElementById('pair-label').textContent = `${source.toUpperCase()} → ${target.toUpperCase()}`;
             
             const tbody = document.getElementById('results-body');
             tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:40px;color:var(--text-dim)">Loading...</td></tr>';
             try {
-                const r = await fetch(`/api/candidates?source=${source}&target=${target}&limit=${LIMIT}&offset=${offset}&min_langs=${minLangs}`);
+                const r = await fetch(`/api/candidates?source=${source}&target=${target}&limit=${LIMIT}&offset=${offset}&min_langs=${minLangs}&exclude_ns=${excludeNs}`);
                 const d = await r.json();
                 total = d.total;
                 if (d.results.length === 0) {
@@ -858,14 +945,16 @@ ORDER BY i.num_sitelinks DESC</pre>
                     tbody.innerHTML = d.results.map((item, i) => {
                         const score = (item.num_langs / maxScore * 10).toFixed(2);
                         const barWidth = Math.min(100, (item.num_langs / maxScore) * 100);
-                        const title = item.title_en || item.title || '';
-                        const wikiUrl = `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
+                        const title = item.title || item.title_en || '';
+                        const wikiUrl = `https://${source}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`;
                         const wdUrl = `https://www.wikidata.org/wiki/${item.qid}`;
                         return `<tr>
                             <td class="rank">${offset + i + 1}</td>
                             <td>
                                 <a class="article-title" href="${wikiUrl}" target="_blank">${title}</a>
-                                <a class="qid" href="${wdUrl}" target="_blank">${item.qid}</a>
+                                <div class="article-meta">
+                                    <a class="qid" href="${wdUrl}" target="_blank">${item.qid} ↗ wikidata</a>
+                                </div>
                             </td>
                             <td><div class="score-bar-container"><span class="score-value">${score}</span><div class="score-bar"><div class="score-bar-fill" style="width:${barWidth}%"></div></div></div></td>
                             <td class="lang-count">${item.num_langs}</td>
@@ -900,16 +989,13 @@ ORDER BY i.num_sitelinks DESC</pre>
 
         // FAQ accordion
         document.querySelectorAll('.faq-question').forEach(q => {
-            q.addEventListener('click', () => {
-                q.parentElement.classList.toggle('open');
-            });
+            q.addEventListener('click', () => q.parentElement.classList.toggle('open'));
         });
 
         // Init
-        loadStats();
-        loadCandidates();
+        loadLanguages();
         pollStatus();
-        setInterval(pollStatus, 10000);
+        setInterval(pollStatus, 30000);
     </script>
     <script data-goatcounter="https://gapmap.goatcounter.com/count"
         async src="//gc.zgo.at/count.js"></script>

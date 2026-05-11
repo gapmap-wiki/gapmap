@@ -21,3 +21,4 @@ venv/
 Thumbs.db
 backend/data/wget-log
 *.txt
+backend/data/
